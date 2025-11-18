@@ -1,41 +1,63 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 
-type Category = 'all' | 'resale' | 'group';
-
-interface CategoryFilterProps {
-  selected: Category;
-  onSelectCategory: (category: Category) => void;
+interface CategoryItem {
+  id: string;
+  name: string;
 }
 
-export default function CategoryFilter({ selected, onSelectCategory }: CategoryFilterProps) {
-  return (
-    <View style={styles.categoryFilter}>
-      <Pressable 
-        style={[styles.categoryButton, selected === 'all' && styles.categoryButtonActive]}
-        onPress={() => onSelectCategory('all')}
-      >
-        <Text style={selected === 'all' ? styles.categoryTextActive : styles.categoryText}>
-          전체
-        </Text>
-      </Pressable>
-      <Pressable 
-        style={[styles.categoryButton, selected === 'resale' && styles.categoryButtonActive]}
-        onPress={() => onSelectCategory('resale')}
-      >
-        <Text style={selected === 'resale' ? styles.categoryTextActive : styles.categoryText}>
-          리셀
-        </Text>
-      </Pressable>
-      <Pressable 
-        style={[styles.categoryButton, selected === 'group' && styles.categoryButtonActive]}
-        onPress={() => onSelectCategory('group')}
-      >
-        <Text style={selected === 'group' ? styles.categoryTextActive : styles.categoryText}>
-          공동구매
-        </Text>
-      </Pressable>
+interface CategoryFilterProps {
+  categories: CategoryItem[];
+  selected: string;
+  onSelectCategory: (categoryId: string) => void;
+  scrollable?: boolean;
+}
+
+export default function CategoryFilter({ 
+  categories, 
+  selected, 
+  onSelectCategory,
+  scrollable = false,
+}: CategoryFilterProps) {
+  const content = (
+    <View style={scrollable ? styles.scrollContent : styles.categoryFilter}>
+      {categories.map((category) => (
+        <Pressable 
+          key={category.id}
+          style={[styles.categoryButton, selected === category.id && styles.categoryButtonActive]}
+          onPress={() => onSelectCategory(category.id)}
+        >
+          <Text style={selected === category.id ? styles.categoryTextActive : styles.categoryText}>
+            {category.name}
+          </Text>
+        </Pressable>
+      ))}
     </View>
   );
+
+  if (scrollable) {
+    return (
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoryScrollView}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {categories.map((category) => (
+          <Pressable 
+            key={category.id}
+            style={[styles.categoryButton, selected === category.id && styles.categoryButtonActive]}
+            onPress={() => onSelectCategory(category.id)}
+          >
+            <Text style={selected === category.id ? styles.categoryTextActive : styles.categoryText}>
+              {category.name}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    );
+  }
+
+  return content;
 }
 
 const styles = StyleSheet.create({
@@ -43,14 +65,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#f3f4f6',
   },
   categoryButton: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: 20,
     backgroundColor: '#f3f4f6',
   },
@@ -65,6 +89,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#fff',
     fontWeight: '500',
+  },
+  categoryScrollView: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#f3f4f6',
+    backgroundColor: '#fff',
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 

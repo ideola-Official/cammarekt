@@ -16,8 +16,13 @@ export default function HomeScreen() {
 		<SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
 			<HeaderBar />
 			<CategoryFilter 
+				categories={[
+					{ id: 'all', name: '전체' },
+					{ id: 'resale', name: '리셀' },
+					{ id: 'group', name: '공동구매' },
+				]}
 				selected={selectedCategory} 
-				onSelectCategory={setSelectedCategory} 
+				onSelectCategory={(id) => setSelectedCategory(id as 'all' | 'resale' | 'group')} 
 			/>
 
 			{/* Product List */}

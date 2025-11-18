@@ -1,47 +1,156 @@
-import { Text, View, FlatList, StyleSheet, Pressable, Image } from 'react-native';
+import { Text, View, FlatList, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import SearchIcon from '../../../components/icons/SearchIcon';
+import BellIcon from '../../../components/icons/BellIcon';
+import FloatingButton from '../../../components/FloatingButton';
+import CategoryFilter from '../../../components/CategoryFilter';
 
-const mockChats = [
-	{ id: '1', name: '김철수', message: '안녕하세요. 아직 판매중인가요?', time: '5분 전', unread: 2, image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=100' },
-	{ id: '2', name: '이영희', message: '네, 가능합니다!', time: '1시간 전', unread: 0, image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=100' },
-	{ id: '3', name: '박민수', message: '가격 흥정 가능한가요?', time: '3시간 전', unread: 1, image: 'https://images.unsplash.com/photo-1606841837239-c5a1a4a07af7?w=100' },
+type CommunityCategory = 'all' | 'free' | 'info' | 'question' | 'club' | 'study';
+
+const mockPosts = [
+	{ 
+		id: '1', 
+		category: '자유', 
+		categoryColor: '#FF6900',
+		title: '오늘 중간고사 어땠나요?', 
+		content: '경영학 시험 너무 어려웠어요 ㅠㅠ',
+		author: '익명',
+		school: '한남대',
+		time: '10분 전',
+		likes: 12,
+		comments: 8,
+		views: 156,
+	},
+	{ 
+		id: '2', 
+		category: '정보', 
+		categoryColor: '#10b981',
+		title: '도서관 스터디룸 예약 팁 공유', 
+		content: '매일 9시에 앱신디니까 그 시간에 예약하면 확률 높아요!',
+		author: '한남이',
+		school: '한남대',
+		time: '1시간 전',
+		likes: 45,
+		comments: 15,
+		views: 324,
+	},
+	{ 
+		id: '3', 
+		category: '질문', 
+		categoryColor: '#3b82f6',
+		title: '교양 추천해주세요', 
+		content: '다음 학기 교양 뭐 들을지 고민중인데 추천 부탁드려요',
+		author: '새내기',
+		school: '한남대',
+		time: '2시간 전',
+		likes: 8,
+		comments: 23,
+		views: 201,
+	},
+	{ 
+		id: '4', 
+		category: '정보', 
+		categoryColor: '#10b981',
+		title: '학식 메뉴 공유합니다', 
+		content: '이번주 학식 메뉴 정보 공유드려요~',
+		author: '맛집탐험',
+		school: '한남대',
+		time: '5시간 전',
+		likes: 34,
+		comments: 12,
+		views: 445,
+	},
+	{ 
+		id: '5', 
+		category: '자유', 
+		categoryColor: '#FF6900',
+		title: '내일 날씨 좋다던데', 
+		content: '내일 날씨 좋다고 하니까 산책하기 좋을 것 같아요',
+		author: '익명',
+		school: '한남대',
+		time: '1일 전',
+		likes: 19,
+		comments: 6,
+		views: 287,
+	},
 ];
 
-export default function ChatScreen() {
+export default function CommunityScreen() {
+	const [selectedCategory, setSelectedCategory] = useState<CommunityCategory>('all');
+
+	const filteredPosts = mockPosts.filter(post => {
+		if (selectedCategory === 'all') return true;
+		const categoryMap: Record<string, CommunityCategory> = {
+			'자유': 'free',
+			'정보': 'info',
+			'질문': 'question',
+			'동아리': 'club',
+			'스터디': 'study',
+		};
+		return categoryMap[post.category] === selectedCategory;
+	});
+
 	return (
 		<SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
 			{/* Header */}
 			<View style={styles.header}>
-				<Text style={styles.headerTitle}>채팅</Text>
+				<Text style={styles.headerTitle}>커뮤니티</Text>
+				<View style={styles.headerIcons}>
+					<Pressable style={styles.iconButton}>
+						<SearchIcon width={24} height={24} color="#0A0A0A" />
+					</Pressable>
+					<Pressable style={styles.iconButton}>
+						<BellIcon width={24} height={24} color="#0A0A0A" />
+					</Pressable>
+				</View>
 			</View>
 
-			{/* Chat List */}
+			{/* Category Filter */}
+			<CategoryFilter
+				categories={[
+					{ id: 'all', name: '전체' },
+					{ id: 'free', name: '자유' },
+					{ id: 'info', name: '정보' },
+					{ id: 'question', name: '질문' },
+					{ id: 'club', name: '동아리' },
+					{ id: 'study', name: '스터디' },
+				]}
+				selected={selectedCategory}
+				onSelectCategory={(id) => setSelectedCategory(id as CommunityCategory)}
+				scrollable={true}
+			/>
+
+			{/* Post List */}
 			<FlatList
-				data={mockChats}
+				data={filteredPosts}
 				keyExtractor={(item) => item.id}
 				renderItem={({ item }) => (
-					<Pressable style={styles.chatItem}>
-						<View style={styles.profileImage}>
-							<Image source={{ uri: item.image }} style={styles.image} />
-						</View>
-						<View style={styles.chatContent}>
-							<View style={styles.chatHeader}>
-								<Text style={styles.chatName}>{item.name}</Text>
-								<Text style={styles.chatTime}>{item.time}</Text>
+					<Pressable style={styles.postItem}>
+						<View style={styles.postHeader}>
+							<View style={[styles.categoryBadge, { backgroundColor: `${item.categoryColor}15` }]}>
+								<Text style={[styles.categoryBadgeText, { color: item.categoryColor }]}>
+									{item.category}
+								</Text>
 							</View>
-							<View style={styles.chatFooter}>
-								<Text style={styles.chatMessage} numberOfLines={1}>{item.message}</Text>
-								{item.unread > 0 && (
-									<View style={styles.unreadBadge}>
-										<Text style={styles.unreadText}>{item.unread}</Text>
-									</View>
-								)}
-							</View>
+							<Text style={styles.postTime}>{item.time}</Text>
 						</View>
+						<Text style={styles.postTitle}>{item.title}</Text>
+						<Text style={styles.postContent} numberOfLines={1}>{item.content}</Text>
+						<View style={styles.postFooter}>
+							<Text style={styles.postAuthor}>{item.author} · {item.school}</Text>
+							<View style={styles.postStats}>
+								<Text style={styles.statText}>👍 {item.likes}</Text>
+								<Text style={styles.statText}>💬 {item.comments}</Text>
+								<Text style={styles.statText}>👁 {item.views}</Text>
+						</View>
+					</View>
 					</Pressable>
 				)}
 				ItemSeparatorComponent={() => <View style={styles.separator} />}
 			/>
+
+			<FloatingButton />
 		</SafeAreaView>
 	);
 }
@@ -52,6 +161,9 @@ const styles = StyleSheet.create({
 		backgroundColor: '#fff',
 	},
 	header: {
+		flexDirection: 'row',
+		justifyContent: 'space-between',
+		alignItems: 'center',
 		padding: 16,
 		borderBottomWidth: 1,
 		borderBottomColor: '#e5e7eb',
@@ -60,67 +172,66 @@ const styles = StyleSheet.create({
 		fontSize: 20,
 		fontWeight: '600',
 	},
-	chatItem: {
+	headerIcons: {
 		flexDirection: 'row',
-		padding: 16,
 		gap: 12,
 	},
-	profileImage: {
-		width: 56,
-		height: 56,
-		borderRadius: 28,
-		backgroundColor: '#f3f4f6',
-		overflow: 'hidden',
+	iconButton: {
+		padding: 4,
 	},
-	image: {
-		width: '100%',
-		height: '100%',
+	postItem: {
+		padding: 16,
+		gap: 8,
 	},
-	chatContent: {
-		flex: 1,
-		justifyContent: 'space-between',
-	},
-	chatHeader: {
+	postHeader: {
 		flexDirection: 'row',
 		justifyContent: 'space-between',
-		marginBottom: 4,
+		alignItems: 'center',
 	},
-	chatName: {
-		fontSize: 16,
+	categoryBadge: {
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+		borderRadius: 4,
+	},
+	categoryBadgeText: {
+		fontSize: 12,
 		fontWeight: '600',
 	},
-	chatTime: {
+	postTime: {
 		fontSize: 12,
 		color: '#9ca3af',
 	},
-	chatFooter: {
+	postTitle: {
+		fontSize: 16,
+		fontWeight: '600',
+		marginTop: 4,
+	},
+	postContent: {
+		fontSize: 14,
+		color: '#6b7280',
+		marginTop: 2,
+	},
+	postFooter: {
 		flexDirection: 'row',
 		justifyContent: 'space-between',
 		alignItems: 'center',
+		marginTop: 8,
 	},
-	chatMessage: {
-		fontSize: 14,
-		color: '#6b7280',
-		flex: 1,
+	postAuthor: {
+		fontSize: 13,
+		color: '#9ca3af',
 	},
-	unreadBadge: {
-		backgroundColor: '#f97316',
-		borderRadius: 10,
-		minWidth: 20,
-		height: 20,
-		justifyContent: 'center',
-		alignItems: 'center',
-		paddingHorizontal: 6,
+	postStats: {
+		flexDirection: 'row',
+		gap: 12,
 	},
-	unreadText: {
-		color: '#fff',
+	statText: {
 		fontSize: 12,
-		fontWeight: '600',
+		color: '#9ca3af',
 	},
 	separator: {
 		height: 1,
 		backgroundColor: '#f3f4f6',
-		marginLeft: 84,
 	},
 });
 

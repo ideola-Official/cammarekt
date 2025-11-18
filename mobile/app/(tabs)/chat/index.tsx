@@ -1,4 +1,5 @@
-import { SafeAreaView, Text, View, FlatList, StyleSheet, Pressable, Image } from 'react-native';
+import { Text, View, FlatList, StyleSheet, Pressable, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const mockChats = [
 	{ id: '1', name: '김철수', message: '안녕하세요. 아직 판매중인가요?', time: '5분 전', unread: 2, image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=100' },
@@ -8,7 +9,7 @@ const mockChats = [
 
 export default function ChatScreen() {
 	return (
-		<SafeAreaView style={styles.container}>
+		<SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
 			{/* Header */}
 			<View style={styles.header}>
 				<Text style={styles.headerTitle}>채팅</Text>

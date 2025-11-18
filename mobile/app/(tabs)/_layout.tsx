@@ -1,13 +1,17 @@
 import { Tabs } from 'expo-router';
 import { Platform, Text } from 'react-native';
+import HomeIcon from '../../components/icons/HomeIcon';
+import BagIcon from '../../components/icons/BagIcon';
+import PeopleIcon from '../../components/icons/PeopleIcon';
+import MyIcon from '../../components/icons/MyIcon';
 
 export default function TabsLayout() {
 	return (
 		<Tabs
 			screenOptions={{
 				headerShown: false,
-				tabBarActiveTintColor: '#f97316',
-				tabBarInactiveTintColor: '#9ca3af',
+				tabBarActiveTintColor: '#FF6900',
+				tabBarInactiveTintColor: '#99A1AF',
 				tabBarStyle: {
 					height: Platform.select({ ios: 88, default: 60 }),
 					paddingBottom: Platform.select({ ios: 28, default: 8 }),
@@ -26,28 +30,34 @@ export default function TabsLayout() {
 			name="index" 
 			options={{ 
 				title: '홈',
-				tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>🏠</Text>,
+				tabBarIcon: ({ color, focused }) => <HomeIcon width={24} height={24} color={focused ? '#FF6900' : '#99A1AF'} />,
 			}} 
 		/>
 		<Tabs.Screen 
 			name="write/index" 
 			options={{ 
-				title: '글쓰기',
-				tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>✏️</Text>,
+				title: '외주',
+				tabBarIcon: ({ color, focused }) => <BagIcon width={24} height={24} color={focused ? '#FF6900' : '#99A1AF'} />,
 			}} 
 		/>
 		<Tabs.Screen 
 			name="chat/index" 
 			options={{ 
-				title: '채팅',
-				tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>💬</Text>,
+				title: '커뮤니티',
+				tabBarIcon: ({ color, focused }) => <PeopleIcon width={24} height={24} color={focused ? '#FF6900' : '#99A1AF'} />,
 			}} 
 		/>
 		<Tabs.Screen 
 			name="mypage/index" 
 			options={{ 
-				title: '나의 캠마',
-				tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>👤</Text>,
+				title: '내 정보',
+				tabBarIcon: ({ color, focused }) => <MyIcon width={24} height={24} color={focused ? '#FF6900' : '#99A1AF'} />,
+			}} 
+		/>
+		<Tabs.Screen 
+			name="product/[id]" 
+			options={{ 
+				href: null,
 			}} 
 		/>
 		</Tabs>

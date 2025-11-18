@@ -1,9 +1,10 @@
 import { Link } from 'expo-router';
-import { SafeAreaView, Text, View, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { Text, View, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function MyPageScreen() {
 	return (
-		<SafeAreaView style={styles.container}>
+		<SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
 			{/* Header */}
 			<View style={styles.header}>
 				<Text style={styles.headerTitle}>나의 캠마</Text>
